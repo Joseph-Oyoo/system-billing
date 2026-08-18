@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live Sessions - Internet Billing System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div class="sidebar">
+        <div class="sidebar-brand">BILLING SYSTEM</div>
+        <ul class="sidebar-nav">
+            <li><a href="home.html"><span class="nav-icon">🏠</span><span class="nav-label">Overview</span></a></li>
+            <li><a href="customers.html"><span class="nav-icon">👤</span><span class="nav-label">Customers</span></a></li>
+            <li><a href="subscribers.html"><span class="nav-icon">👥</span><span class="nav-label">Subscribers</span></a></li>
+            <li><a href="live-sessions.html" class="active"><span class="nav-icon">📶</span><span class="nav-label">Live Sessions</span></a></li>
+            <li><a href="plans.html"><span class="nav-icon">📦</span><span class="nav-label">Plans</span></a></li>
+            <li><a href="billing.html"><span class="nav-icon">💳</span><span class="nav-label">Billing</span></a></li>
+            <li><a href="messages.html"><span class="nav-icon">✉️</span><span class="nav-label">Messages</span></a></li>
+        </ul>
+        <button id="logoutBtn" class="sidebar-logout">Logout</button>
+    </div>
+
+    <div class="main-content">
+
+        <div class="page-intro">
+            <h1>Live Sessions</h1>
+            <p>This page shows users who are actively connected to the internet right now — their device, connection time, and data usage in real time. Useful for spotting unusual usage or confirming a subscriber is actually online.</p>
+        </div>
+
+        <div class="empty-state">
+            No devices currently connected. This will populate once your router/Mikrotik integration is reporting live sessions.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.getElementById('logoutBtn').addEventListener('click', () => {
+    fetch('LogoutServlet').then(() => window.location.href = "login.html");
+});
+</script>
+
+</body>
+</html>

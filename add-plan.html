@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Add Plan - Internet Billing System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div class="sidebar">
+        <div class="sidebar-brand">BILLING SYSTEM</div>
+        <ul class="sidebar-nav">
+            <li><a href="home.html"><span class="nav-icon">🏠</span><span class="nav-label">Overview</span></a></li>
+            <li><a href="customers.html"><span class="nav-icon">👤</span><span class="nav-label">Customers</span></a></li>
+            <li><a href="subscribers.html"><span class="nav-icon">👥</span><span class="nav-label">Subscribers</span></a></li>
+            <li><a href="live-sessions.html"><span class="nav-icon">📶</span><span class="nav-label">Live Sessions</span></a></li>
+            <li><a href="plans.html" class="active"><span class="nav-icon">📦</span><span class="nav-label">Plans</span></a></li>
+            <li><a href="billing.html"><span class="nav-icon">💳</span><span class="nav-label">Billing</span></a></li>
+            <li><a href="messages.html"><span class="nav-icon">✉️</span><span class="nav-label">Messages</span></a></li>
+        </ul>
+        <button id="logoutBtn" class="sidebar-logout">Logout</button>
+    </div>
+
+    <div class="main-content">
+
+        <button class="btn-back" onclick="window.location.href='plans.html'">← Back to Plans</button>
+
+        <div class="page-intro">
+            <h1>Add Plan</h1>
+            <p>Create a new internet package. Set its type, price, device limit, and speed, then choose which Mikrotik router should host it if you manage more than one.</p>
+        </div>
+
+        <div class="form-page">
+            <form id="addPlanForm">
+
+                <div class="form-section">
+                    <div class="form-section-title">Plan Details</div>
+                    <div class="form-group">
+                        <label for="planName">Name of Plan</label>
+                        <input type="text" id="planName" name="planName" placeholder="e.g. Home 10Mbps" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="planType">Type</label>
+                            <select id="planType" name="planType" required>
+                                <option value="">Select type</option>
+                                <option value="hotspot">Hotspot</option>
+                                <option value="pppoe">PPPoE</option>
+                                <option value="static_ip">Static IP</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="price">Price (Ksh)</label>
+                            <input type="number" id="price" name="price" min="1" step="1" placeholder="e.g. 1500" required>
+                            <div class="form-hint">Must be Ksh 1 or more.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Limits</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="devices">Devices Connected per Account</label>
+                            <input type="number" id="devices" name="devices" min="1" max="1" value="1" required>
+                            <div class="form-hint">Limited to 1 device per account.</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="speed">Speed (Mbps)</label>
+                            <input type="number" id="speed" name="speed" min="5" step="1" placeholder="e.g. 10" required>
+                            <div class="form-hint">Must be at least 5 Mbps.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Router Assignment</div>
+                    <div class="form-group">
+                        <label for="mikrotik">Assign to Mikrotik</label>
+                        <select id="mikrotik" name="mikrotik" required>
+                            <option value="">Select Mikrotik router</option>
+                            <!-- Populated dynamically if more than one router exists -->
+                        </select>
+                        <div class="form-hint">Choose which router should host this plan. Only relevant if you manage more than one Mikrotik.</div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="window.location.href='plans.html'">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Plan</button>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.getElementById('logoutBtn').addEventListener('click', () => {
+    fetch('LogoutServlet').then(() => window.location.href = "login.html");
+});
+
+// Load available Mikrotik routers into the dropdown
+fetch('MikrotikListServlet')
+    .then(res => res.json())
+    .then(routers => {
+        const select = document.getElementById('mikrotik');
+        if (routers.length === 0) {
+            select.innerHTML = '<option value="">No Mikrotik routers added yet</option>';
+            return;
+        }
+        select.innerHTML = '<option value="">Select Mikrotik router</option>';
+        routers.forEach(router => {
+            const opt = document.createElement('option');
+            opt.value = router.id;
+            opt.textContent = `${router.name} (${router.ip})`;
+            select.appendChild(opt);
+        });
+    })
+    .catch(() => {
+        // Servlet not built yet — dropdown stays with placeholder
+    });
+
+document.getElementById('addPlanForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const speed = parseInt(document.getElementById('speed').value, 10);
+    const price = parseInt(document.getElementById('price').value, 10);
+    const devices = parseInt(document.getElementById('devices').value, 10);
+
+    if (price < 1) {
+        alert("Price must be Ksh 1 or above.");
+        return;
+    }
+    if (speed < 5) {
+        alert("Speed must be at least 5 Mbps.");
+        return;
+    }
+    if (devices > 1) {
+        alert("Only 1 device per account is allowed.");
+        return;
+    }
+
+    const body = new URLSearchParams({
+        planName: document.getElementById('planName').value,
+        planType: document.getElementById('planType').value,
+        price: price,
+        devices: devices,
+        speed: speed,
+        mikrotik: document.getElementById('mikrotik').value
+    });
+
+    fetch('AddPlanServlet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = "plans.html";
+        } else {
+            alert(data.error || "Could not save plan.");
+        }
+    })
+    .catch(() => {
+        alert("Server error. Please try again later.");
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Billing - Internet Billing System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div class="sidebar">
+        <div class="sidebar-brand">BILLING SYSTEM</div>
+        <ul class="sidebar-nav">
+            <li><a href="home.html"><span class="nav-icon">🏠</span><span class="nav-label">Overview</span></a></li>
+            <li><a href="customers.html"><span class="nav-icon">👤</span><span class="nav-label">Customers</span></a></li>
+            <li><a href="subscribers.html"><span class="nav-icon">👥</span><span class="nav-label">Subscribers</span></a></li>
+            <li><a href="live-sessions.html"><span class="nav-icon">📶</span><span class="nav-label">Live Sessions</span></a></li>
+            <li><a href="plans.html"><span class="nav-icon">📦</span><span class="nav-label">Plans</span></a></li>
+            <li><a href="billing.html" class="active"><span class="nav-icon">💳</span><span class="nav-label">Billing</span></a></li>
+            <li><a href="messages.html"><span class="nav-icon">✉️</span><span class="nav-label">Messages</span></a></li>
+        </ul>
+        <button id="logoutBtn" class="sidebar-logout">Logout</button>
+    </div>
+
+    <div class="main-content">
+
+        <div class="page-intro">
+            <h1>Billing</h1>
+            <p>This is where you track payments received from internet users — who paid, how much, for which plan, and when. It gives you a clear record of your revenue and any outstanding balances.</p>
+        </div>
+
+        <div class="empty-state">
+            No payments recorded yet. Payments will show here once subscribers start paying for their plans.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    fetch('TransactionsListServlet')
+    .then(res => res.json())
+    .then(transactions => {
+        const container = document.querySelector('.main-content');
+        if (transactions.length === 0) return; // keep the empty state
+
+        let html = '<table style="width:100%; background:#fff; border-radius:10px; overflow:hidden;">';
+        html += '<tr><th>Receipt</th><th>Payer</th><th>Phone</th><th>Amount</th><th>Date</th></tr>';
+        transactions.forEach(t => {
+            html += `<tr><td>${t.receipt}</td><td>${t.name}</td><td>${t.phone}</td><td>Ksh ${t.amount}</td><td>${t.date}</td></tr>`;
+        });
+        html += '</table>';
+        document.querySelector('.empty-state').outerHTML = html;
+    });
+document.getElementById('logoutBtn').addEventListener('click', () => {
+    fetch('LogoutServlet').then(() => window.location.href = "login.html");
+});
+</script>
+
+</body>
+</html>

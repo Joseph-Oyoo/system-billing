@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Overview - Internet Billing System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div class="sidebar">
+        <div class="sidebar-brand">BILLING SYSTEM</div>
+
+        <ul class="sidebar-nav">
+            <li><a href="home.html" class="active"><span class="nav-icon">🏠</span><span class="nav-label">Overview</span></a></li>
+            <li><a href="customers.html"><span class="nav-icon">👤</span><span class="nav-label">Customers</span></a></li>
+            <li><a href="subscribers.html"><span class="nav-icon">👥</span><span class="nav-label">Subscribers</span></a></li>
+            <li><a href="live-sessions.html"><span class="nav-icon">📶</span><span class="nav-label">Live Sessions</span></a></li>
+            <li><a href="plans.html"><span class="nav-icon">📦</span><span class="nav-label">Plans</span></a></li>
+            <li><a href="billing.html"><span class="nav-icon">💳</span><span class="nav-label">Billing</span></a></li>
+            <li><a href="messages.html"><span class="nav-icon">✉️</span><span class="nav-label">Messages</span></a></li>
+            <li><a href="payment-settings.html"><span class="nav-icon">💳</span><span class="nav-label">Payment</span></a></li>
+        </ul>
+
+        <button id="logoutBtn" class="sidebar-logout">Logout</button>
+    </div>
+
+    <div class="main-content">
+
+        <div class="welcome-banner">
+            <h1 id="welcomeHeading">Welcome back!</h1>
+            <p>Here's what's happening with your internet service today.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card subscribers">
+                <div class="stat-label">Total Subscribers</div>
+                <div class="stat-value">—</div>
+            </div>
+            <div class="stat-card sessions">
+                <div class="stat-label">Live Sessions</div>
+                <div class="stat-value">—</div>
+            </div>
+            <div class="stat-card revenue">
+                <div class="stat-label">Revenue This Month</div>
+                <div class="stat-value">—</div>
+            </div>
+            <div class="stat-card expiring">
+                <div class="stat-label">Expiring Today</div>
+                <div class="stat-value">—</div>
+            </div>
+        </div>
+
+        <div class="dashboard-panels">
+            <div class="panel">
+                <h3>Recent Activity</h3>
+                <div class="panel-empty">No recent activity yet.</div>
+            </div>
+            <div class="panel">
+                <h3>Quick Actions</h3>
+                <div class="panel-empty">Add subscribers, plans, or vouchers to get started.</div>
+            </div>
+        </div>
+
+    </div>
+<head>
+<meta charset="UTF-8">
+<title>Dashboard - Overview</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy: #10233d;
+    --navy-light: #16304f;
+    --accent-subs: #2fb8a6;
+    --accent-mb: #4c7fe0;
+    --accent-pay: #e0a63d;
+    --bg: #f3f5f8;
+    --card-bg: #ffffff;
+    --border: #e3e7ee;
+    --text-dark: #10233d;
+    --text-muted: #6b7788;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Roboto, -apple-system, sans-serif;
+    background:var(--bg);
+    color:var(--text-dark);
+    padding:24px;
+  }
+  h1.page-title{
+    font-size:20px;
+    font-weight:700;
+    margin:0 0 20px 0;
+    color:var(--navy);
+  }
+  .charts-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:20px;
+    max-width:1000px;
+  }
+  .chart-card{
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px 20px 12px 20px;
+    box-shadow:0 1px 3px rgba(16,35,61,0.05);
+  }
+  .chart-card-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:12px;
+  }
+  .chart-title-block{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .chart-dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+  }
+  .chart-title{
+    font-size:15px;
+    font-weight:600;
+    color:var(--navy);
+  }
+  .chart-total{
+    font-size:12px;
+    color:var(--text-muted);
+    margin-top:2px;
+  }
+  .range-toggle{
+    display:flex;
+    background:var(--bg);
+    border-radius:7px;
+    padding:3px;
+    gap:2px;
+  }
+  .range-toggle button{
+    border:none;
+    background:transparent;
+    padding:6px 11px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--text-muted);
+    border-radius:5px;
+    cursor:pointer;
+    transition:background 0.15s, color 0.15s;
+  }
+  .range-toggle button:hover{
+    color:var(--navy);
+  }
+  .range-toggle button.active{
+    background:var(--navy);
+    color:#fff;
+  }
+  .chart-canvas-wrap{
+    height:230px;
+    position:relative;
+  }
+  .loading-overlay{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    color:var(--text-muted);
+    background:rgba(255,255,255,0.6);
+    display:none;
+  }
+  .loading-overlay.show{ display:flex; }
+</style>
+</head>
+<body>
+
+<h1 class="page-title">Overview</h1>
+
+<div class="charts-grid">
+
+  <!-- Subscribers chart -->
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div class="chart-title-block">
+        <span class="chart-dot" style="background:var(--accent-subs)"></span>
+        <div>
+          <div class="chart-title">New Subscribers</div>
+          <div class="chart-total" id="subs-total">—</div>
+        </div>
+      </div>
+      <div class="range-toggle" data-chart="subs"></div>
+    </div>
+    <div class="chart-canvas-wrap">
+      <canvas id="subsChart"></canvas>
+      <div class="loading-overlay" id="subs-loading">Loading…</div>
+    </div>
+  </div>
+
+  <!-- MB consumption chart -->
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div class="chart-title-block">
+        <span class="chart-dot" style="background:var(--accent-mb)"></span>
+        <div>
+          <div class="chart-title">Data Consumed (MB)</div>
+          <div class="chart-total" id="mb-total">—</div>
+        </div>
+      </div>
+      <div class="range-toggle" data-chart="mb"></div>
+    </div>
+    <div class="chart-canvas-wrap">
+      <canvas id="mbChart"></canvas>
+      <div class="loading-overlay" id="mb-loading">Loading…</div>
+    </div>
+  </div>
+
+  <!-- Payments chart -->
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div class="chart-title-block">
+        <span class="chart-dot" style="background:var(--accent-pay)"></span>
+        <div>
+          <div class="chart-title">Payments Received (Ksh)</div>
+          <div class="chart-total" id="pay-total">—</div>
+        </div>
+      </div>
+      <div class="range-toggle" data-chart="pay"></div>
+    </div>
+    <div class="chart-canvas-wrap">
+      <canvas id="payChart"></canvas>
+      <div class="loading-overlay" id="pay-loading">Loading…</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   CONFIG
+   Each chart supports 5 ranges. Swap generateMockData() below
+   for a real fetch() to your servlet once endpoints exist, e.g.:
+
+   async function loadData(metric, range) {
+     const res = await fetch(`/api/stats/${metric}?range=${range}`);
+     return await res.json(); // expects { labels: [...], values: [...] }
+   }
+   ============================================================ */
+
+const RANGES = [
+  { key: 'daily',   label: 'Day' },
+  { key: 'weekly',  label: 'Week' },
+  { key: 'monthly', label: 'Month' },
+  { key: 'sixmo',   label: '6 Months' },
+  { key: 'yearly',  label: 'Year' }
+];
+
+const CHART_DEFS = {
+  subs: { canvasId: 'subsChart', color: '#2fb8a6', totalId: 'subs-total', loadingId: 'subs-loading', unit: '', label: 'Subscribers' },
+  mb:   { canvasId: 'mbChart',   color: '#4c7fe0', totalId: 'mb-total',   loadingId: 'mb-loading',   unit: ' MB', label: 'MB Consumed' },
+  pay:  { canvasId: 'payChart',  color: '#e0a63d', totalId: 'pay-total',  loadingId: 'pay-loading',  unit: ' Ksh', label: 'Payments' }
+};
+
+const chartInstances = {};
+const currentRange = { subs: 'monthly', mb: 'monthly', pay: 'monthly' };
+
+// ---- Mock data generator (replace with real fetch to your servlets) ----
+function generateMockData(metric, range) {
+  const pointsByRange = {
+    daily: 24,      // hours
+    weekly: 7,      // days
+    monthly: 30,    // days
+    sixmo: 6,       // months
+    yearly: 12      // months
+  };
+  const labelsByRange = {
+    daily: i => `${i}:00`,
+    weekly: i => ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i % 7],
+    monthly: i => `${i + 1}`,
+    sixmo: i => ['Mar','Apr','May','Jun','Jul','Aug'][i % 6],
+    yearly: i => ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i % 12]
+  };
+
+  const n = pointsByRange[range];
+  const baseByMetric = { subs: 12, mb: 4500, pay: 8000 };
+  const base = baseByMetric[metric];
+
+  const labels = [];
+  const values = [];
+  for (let i = 0; i < n; i++) {
+    labels.push(labelsByRange[range](i));
+    const noise = (Math.sin(i * 1.3 + metric.length) + 1) / 2; // 0..1
+    const trend = 1 + i / (n * 2);
+    values.push(Math.round(base * noise * trend + base * 0.3));
+  }
+  return { labels, values };
+}
+
+function formatTotal(metric, values) {
+  const sum = values.reduce((a, b) => a + b, 0);
+  const def = CHART_DEFS[metric];
+  if (metric === 'pay') return `Ksh ${sum.toLocaleString()} total`;
+  if (metric === 'mb') return `${sum.toLocaleString()} MB total`;
+  return `${sum.toLocaleString()} new subscribers`;
+}
+
+function buildToggle(metric) {
+  const container = document.querySelector(`.range-toggle[data-chart="${metric}"]`);
+  container.innerHTML = '';
+  RANGES.forEach(r => {
+    const btn = document.createElement('button');
+    btn.textContent = r.label;
+    btn.dataset.range = r.key;
+    if (r.key === currentRange[metric]) btn.classList.add('active');
+    btn.addEventListener('click', () => {
+      currentRange[metric] = r.key;
+      container.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderChart(metric, r.key);
+    });
+    container.appendChild(btn);
+  });
+}
+
+async function renderChart(metric, range) {
+  const def = CHART_DEFS[metric];
+  const loadingEl = document.getElementById(def.loadingId);
+  loadingEl.classList.add('show');
+
+  // Replace generateMockData(...) with: await loadData(metric, range)
+  const { labels, values } = generateMockData(metric, range);
+
+  document.getElementById(def.totalId).textContent = formatTotal(metric, values);
+
+  const ctx = document.getElementById(def.canvasId).getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 230);
+  gradient.addColorStop(0, def.color + '55');
+  gradient.addColorStop(1, def.color + '05');
+
+  if (chartInstances[metric]) {
+    chartInstances[metric].data.labels = labels;
+    chartInstances[metric].data.datasets[0].data = values;
+    chartInstances[metric].update();
+  } else {
+    chartInstances[metric] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: def.label,
+          data: values,
+          borderColor: def.color,
+          backgroundColor: gradient,
+          fill: true,
+          tension: 0.35,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#6b7788', font: { size: 11 } } },
+          y: { grid: { color: '#eef1f5' }, ticks: { color: '#6b7788', font: { size: 11 } }, beginAtZero: true }
+        },
+        interaction: { intersect: false, mode: 'index' }
+      }
+    });
+  }
+
+  loadingEl.classList.remove('show');
+}
+
+// Init
+Object.keys(CHART_DEFS).forEach(metric => {
+  buildToggle(metric);
+  renderChart(metric, currentRange[metric]);
+});
+</script>
+
+<script>
+fetch('SessionServlet')
+    .then(res => { if (!res.ok) throw new Error('Not logged in'); return res.json(); })
+    .then(data => {
+        document.getElementById('welcomeHeading').textContent = `Welcome back, ${data.username}!`;
+    })
+
+
+</script>
+
+</body>
+</html>

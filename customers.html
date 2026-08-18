@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Customers - Internet Billing System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div class="sidebar">
+        <div class="sidebar-brand">BILLING SYSTEM</div>
+        <ul class="sidebar-nav">
+            <li><a href="home.html"><span class="nav-icon">🏠</span><span class="nav-label">Overview</span></a></li>
+            <li><a href="customers.html" class="active"><span class="nav-icon">👤</span><span class="nav-label">Customers</span></a></li>
+            <li><a href="subscribers.html"><span class="nav-icon">👥</span><span class="nav-label">Subscribers</span></a></li>
+            <li><a href="live-sessions.html"><span class="nav-icon">📶</span><span class="nav-label">Live Sessions</span></a></li>
+            <li><a href="plans.html"><span class="nav-icon">📦</span><span class="nav-label">Plans</span></a></li>
+            <li><a href="billing.html"><span class="nav-icon">💳</span><span class="nav-label">Billing</span></a></li>
+            <li><a href="messages.html"><span class="nav-icon">✉️</span><span class="nav-label">Messages</span></a></li>
+        </ul>
+        <button id="logoutBtn" class="sidebar-logout">Logout</button>
+    </div>
+
+    <div class="main-content">
+
+        <div class="page-intro">
+            <h1>Customers</h1>
+            <p>These are the individual customer accounts added by an admin — separate from what plan they're subscribed to. Use this section to register a new customer's personal details before assigning them a subscription.</p>
+        </div>
+
+        <div class="page-toolbar">
+            <button class="btn-primary" id="openAddCustomer">+ Add Customer</button>
+        </div>
+
+        <div class="empty-state">
+            No customers added yet. Click "Add Customer" to register your first one.
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Add Customer -->
+<div class="page-toolbar">
+    <a href="add-customer.html" class="btn-primary" style="text-decoration: none;">+ Add Customer</a>
+</div>
+
+<script>
+document.getElementById('logoutBtn').addEventListener('click', () => {
+    fetch('LogoutServlet').then(() => window.location.href = "login.html");
+});
+
+const modal = document.getElementById('addCustomerModal');
+document.getElementById('openAddCustomer').addEventListener('click', () => modal.classList.add('open'));
+document.getElementById('cancelAddCustomer').addEventListener('click', () => modal.classList.remove('open'));
+
+document.getElementById('addCustomerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    alert('This will save to the database once AddCustomerServlet is connected.');
+    modal.classList.remove('open');
+});
+</script>
+
+</body>
+</html>

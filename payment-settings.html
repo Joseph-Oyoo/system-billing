@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Payment Settings - Internet Billing System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div class="sidebar">
+        <div class="sidebar-brand">BILLING SYSTEM</div>
+        <ul class="sidebar-nav">
+            <li><a href="home.html"><span class="nav-icon">🏠</span><span class="nav-label">Overview</span></a></li>
+            <li><a href="customers.html"><span class="nav-icon">👤</span><span class="nav-label">Customers</span></a></li>
+            <li><a href="subscribers.html"><span class="nav-icon">👥</span><span class="nav-label">Subscribers</span></a></li>
+            <li><a href="live-sessions.html"><span class="nav-icon">📶</span><span class="nav-label">Live Sessions</span></a></li>
+            <li><a href="plans.html"><span class="nav-icon">📦</span><span class="nav-label">Plans</span></a></li>
+            <li><a href="billing.html"><span class="nav-icon">💳</span><span class="nav-label">Billing</span></a></li>
+            <li><a href="messages.html"><span class="nav-icon">✉️</span><span class="nav-label">Messages</span></a></li>
+            <li><a href="payment-settings.html" class="active"><span class="nav-icon">⚙️</span><span class="nav-label">Payment Settings</span></a></li>
+        </ul>
+        <button id="logoutBtn" class="sidebar-logout">Logout</button>
+    </div>
+
+    <div class="main-content">
+
+        <div class="page-intro">
+            <h1>Payment Settings</h1>
+            <p>Register the paybill number and phone number your business collects M-Pesa payments on. Once saved, incoming payments will be matched and shown on your Billing page automatically.</p>
+        </div>
+
+        <div class="form-page">
+            <form id="paymentSettingsForm">
+
+                <div class="form-section">
+                    <div class="form-section-title">Payment Mode</div>
+                    <div class="form-group">
+                        <label for="paybill">Paybill Number</label>
+                        <input type="text" id="paybill" name="paybill" placeholder="e.g. 174379" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="businessPhone">Registered Phone Number</label>
+                        <input type="tel" id="businessPhone" name="businessPhone" placeholder="e.g. 0712345678" required>
+                        <div class="form-hint">The phone number linked to this paybill/till, used for reference.</div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Save Settings</button>
+                </div>
+
+            </form>
+        </div>
+
+        <div class="page-intro" style="margin-top: 20px;">
+            <h1 style="font-size: 16px;">Current Registered Payment Mode</h1>
+            <p id="currentSettings">No payment mode registered yet.</p>
+        </div>
+
+    </div>
+
+</div>
+<div class="settings-section">
+  <h3>Payment Notification Numbers</h3>
+  <p class="hint">These numbers will receive an SMS every time a payment is made. They are not subscriber accounts.</p>
+
+  <form id="notifyNumberForm">
+    <div class="form-group">
+      <label for="notifyPhone">Phone Number</label>
+      <input type="tel" id="notifyPhone" name="phone" placeholder="07XXXXXXXX" required />
+    </div>
+    <div class="form-group">
+      <label for="notifyLabel">Label (optional)</label>
+      <input type="text" id="notifyLabel" name="label" placeholder="e.g. Owner, Accountant" />
+    </div>
+    <button type="submit" class="btn-primary">Add Number</button>
+  </form>
+
+  <table class="notify-table" id="notifyNumbersTable">
+    <thead>
+      <tr><th>Phone</th><th>Label</th><th></th></tr>
+    </thead>
+    <tbody>
+      <!-- populated via fetch() -->
+    </tbody>
+  </table>
+</div>
+
+<script>
+document.getElementById('logoutBtn').addEventListener('click', () => {
+    fetch('LogoutServlet').then(() => window.location.href = "login.html");
+});
+
+// Load existing settings if already saved
+fetch('PaymentSettingsServlet')
+    .then(res => res.json())
+    .then(data => {
+        if (data.paybill) {
+            document.getElementById('paybill').value = data.paybill;
+            document.getElementById('businessPhone').value = data.businessPhone;
+            document.getElementById('currentSettings').textContent =
+                `Paybill: ${data.paybill} — Phone: ${data.businessPhone}`;
+        }
+    })
+    .catch(() => {});
+
+document.getElementById('paymentSettingsForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const body = new URLSearchParams({
+        paybill: document.getElementById('paybill').value,
+        businessPhone: document.getElementById('businessPhone').value
+    });
+
+    fetch('PaymentSettingsServlet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("Payment settings saved.");
+        } else {
+            alert(data.error || "Could not save settings.");
+        }
+    });
+});
+</script>
+
+</body>
+</html>

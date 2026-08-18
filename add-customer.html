@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Add Customer - Internet Billing System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div class="sidebar">
+        <div class="sidebar-brand">BILLING SYSTEM</div>
+        <ul class="sidebar-nav">
+            <li><a href="home.html"><span class="nav-icon">🏠</span><span class="nav-label">Overview</span></a></li>
+            <li><a href="customers.html" class="active"><span class="nav-icon">👤</span><span class="nav-label">Customers</span></a></li>
+            <li><a href="subscribers.html"><span class="nav-icon">👥</span><span class="nav-label">Subscribers</span></a></li>
+            <li><a href="live-sessions.html"><span class="nav-icon">📶</span><span class="nav-label">Live Sessions</span></a></li>
+            <li><a href="plans.html"><span class="nav-icon">📦</span><span class="nav-label">Plans</span></a></li>
+            <li><a href="billing.html"><span class="nav-icon">💳</span><span class="nav-label">Billing</span></a></li>
+            <li><a href="messages.html"><span class="nav-icon">✉️</span><span class="nav-label">Messages</span></a></li>
+        </ul>
+        <button id="logoutBtn" class="sidebar-logout">Logout</button>
+    </div>
+
+    <div class="main-content">
+
+        <button class="btn-back" onclick="window.location.href='customers.html'">← Back to Customers</button>
+
+        <div class="page-intro">
+            <h1>Add Customer</h1>
+            <p>Enter the customer's identity, contact details, and connection type to register them in the system.</p>
+        </div>
+
+        <div class="form-page">
+            <form id="addCustomerForm">
+
+                <div class="form-section">
+                    <div class="form-section-title">Identity</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" name="username" placeholder="e.g. jmwangi" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fullname">Full Name</label>
+                            <input type="text" id="fullname" name="fullname" placeholder="e.g. James Mwangi" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Contact</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" placeholder="e.g. 0712345678" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" placeholder="e.g. james@email.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="account">Account Number</label>
+                        <input type="text" id="account" name="account" placeholder="e.g. auto-generated or manual ID">
+                        <div class="form-hint">Used to identify this customer's billing account.</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Connection Type</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userType">User Type</label>
+                            <select id="userType" name="userType" required>
+                                <option value="">Select type</option>
+                                <option value="pppoe">PPPoE</option>
+                                <option value="hotspot">Hotspot</option>
+                                <option value="static_ip">Static IP</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="package">Package</label>
+                            <select id="package" name="package" required>
+                                <option value="">Select package</option>
+                                <!-- Populated dynamically from Plans -->
+                            </select>
+                            <div class="form-hint">Packages come from what you've created under Plans.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="window.location.href='customers.html'">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Customer</button>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.getElementById('logoutBtn').addEventListener('click', () => {
+    fetch('LogoutServlet').then(() => window.location.href = "login.html");
+});
+
+// Load available packages from Plans into the dropdown
+fetch('PlansListServlet')
+    .then(res => res.json())
+    .then(plans => {
+        const select = document.getElementById('package');
+        plans.forEach(plan => {
+            const opt = document.createElement('option');
+            opt.value = plan.id;
+            opt.textContent = `${plan.name} — ${plan.price}`;
+            select.appendChild(opt);
+        });
+    })
+    .catch(() => {
+        // No plans yet or servlet not built — dropdown just stays with placeholder
+    });
+
+document.getElementById('addCustomerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const body = new URLSearchParams({
+        username: document.getElementById('username').value,
+        fullname: document.getElementById('fullname').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        account: document.getElementById('account').value,
+        userType: document.getElementById('userType').value,
+        package: document.getElementById('package').value
+    });
+
+    fetch('AddCustomerServlet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = "customers.html";
+        } else {
+            alert(data.error || "Could not save customer.");
+        }
+    })
+    .catch(() => {
+        alert("Server error. Please try again later.");
+    });
+});
+</script>
+
+</body>
+</html>
